@@ -1,0 +1,134 @@
+<!doctype html><html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>MadBetMG</title>
+<meta name="claude:search" content="Application mobile premium de paris football, virtuel et casino MadBetMG, en bleu nuit et or. Connexion, accueil, matchs en direct et compte avec solde fictif en démonstration.">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;700&family=Sora:wght@700;800&display=swap" rel="stylesheet">
+<style>
+:root{color-scheme:dark;--g:#F0C975;--m:#A9B0C4;--l:#34405F;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 50% -10%,#1D2748,#080B15 55%) fixed #080B15;color:#F6F7FB;font:14px/1.45 Inter,sans-serif}
+main{max-width:430px;margin:auto;padding:16px 14px 110px;display:flex;flex-direction:column;gap:12px}
+h1,h2,.logo,.big{font-family:Sora,sans-serif;font-weight:800;margin:0}h1{font-size:28px}h2{font-size:16px;margin-top:6px}.logo{font-size:21px}.logo b,.gold{color:var(--g)}small{color:var(--m)}
+button,.btn{display:flex;align-items:center;justify-content:center;gap:8px;min-height:44px;border-radius:14px;padding:0 12px;font:700 13px Inter,sans-serif;background:#1D2540;color:#F6F7FB;border:1px solid var(--l);cursor:pointer;text-decoration:none}
+.on{background:linear-gradient(135deg,#FBE3A3,#D9A441);color:#1A1204;border-color:#FBE3A3}button:disabled{opacity:.4}:focus-visible{outline:2px solid var(--g)}
+input{width:100%;min-height:48px;border-radius:14px;border:1px solid var(--l);background:#0E1424;color:#F6F7FB;padding:0 14px;font:inherit}
+.card{display:flex;flex-direction:column;gap:10px;background:linear-gradient(160deg,#1A2238,#111728);border:1px solid #2D3858;border-radius:20px;box-shadow:0 10px 24px #0006;padding:14px}
+.hero{background:radial-gradient(circle at 90% 0,#5a4417,transparent 60%),linear-gradient(160deg,#232e52,#111728)}
+.row{display:flex;justify-content:space-between;align-items:center;gap:10px}.g3{display:grid;grid-template-columns:repeat(3,1fr);gap:8px}.g2{display:grid;grid-template-columns:1fr 1fr;gap:8px}.big{font-size:30px;color:var(--g)}
+.team{flex:1;text-align:center;font-weight:700}
+nav{position:fixed;left:10px;right:10px;bottom:calc(10px + env(safe-area-inset-bottom,0px));max-width:410px;margin:auto;display:grid;grid-template-columns:repeat(5,1fr);padding:6px;background:#141B2E;border:1px solid #2D3858;border-radius:24px}
+nav button{flex-direction:column;gap:3px;min-height:54px;border:0;background:none;color:var(--m);font-size:11px;padding:0}nav button.on{background:linear-gradient(135deg,#FBE3A3,#D9A441);color:#1A1204}
+svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+#msg{position:fixed;left:16px;right:16px;bottom:110px;max-width:398px;margin:auto;background:#F6F7FB;color:#111728;padding:12px;border-radius:14px;font-weight:700}#msg:empty{display:none}
+</style></head><body><main id="app"></main><div id="msg" role="status"></div>
+<script>
+const REAL=window.REAL===true,$=id=>document.getElementById(id),app=$('app');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';'),ar=n=>Number(n).toLocaleString('fr-FR')+' Ar';
+let token=null,tab='home',sub='',stake=5000,reg=false,pay=null;
+const OPS={mvola:['MVola','#ffd200','#0a5c36',/^03[48]\d{7}$/,'0383955105',(n,a)=>`#111*1*2*${n}*${a}#`],orange:['Orange Money','#ff7900','#111',/^03[27]\d{7}$/,'0379594257',(n,a)=>`#144*1*1*${n}*${a}#`],airtel:['Airtel Money','#e40000','#fff',/^033\d{7}$/,'0339225323',(n,a)=>`*436*2*1*1*${n}*${a}#`]};
+const opOf=p=>Object.keys(OPS).find(k=>OPS[k][3].test(p));
+const tel=u=>'tel:'+u.replace(/#/g,'%23'),smsLink=(n,t)=>`sms:${n}?&body=${encodeURIComponent(t)}`;
+// Démo sans serveur : compte et solde fictifs, aucun match ni jeu
+const db={user:{name:'Membre exemple',phone:'0340000000',birthdate:'1995-01-01',balance:25000},tx:[]};
+function mock(p,b){const fail=m=>{throw Error(m)};
+ if(p==='/auth/login')return b.phone==='0340000000'&&b.password==='premium2026'?{token:'demo'}:fail('Identifiants incorrects');
+ if(p==='/auth/register')fail('Inscription disponible avec le serveur');
+ if(p==='/home')return{news:[],social:{}};
+ if(p==='/virtual'||p==='/live/football')return{matches:[]};
+ if(p==='/casino/games')return{games:[]};
+ if(p==='/account/me')return db.user;
+ if(p==='/account/bets'||p==='/account/games')return[];
+ if(p==='/account/transactions')return db.tx;
+ if(p==='/payments/prepare'){const m=opOf(db.user.phone);return{method:m,phone:db.user.phone,number:OPS[m][4],ussd:OPS[m][5](OPS[m][4],b.amount),holder:null}}
+ if(p==='/account/deposit'||p==='/account/withdraw'){const type=p.slice(9);
+  if(type==='withdraw'){if(b.password!=='premium2026')fail('Mot de passe incorrect');if(b.amount>db.user.balance)fail('Solde insuffisant');db.user.balance-=b.amount}
+  const id=db.tx.length+1,method=opOf(db.user.phone),ref=type==='deposit'?String(b.reference||'').trim().toUpperCase():'';
+  if(type==='deposit'&&!/^[A-Z0-9.\-]{6,40}$/.test(ref))fail('Référence de transaction invalide');
+  const sms=`MADBETMG ${type==='deposit'?'DEPOT':'RETRAIT'} #${id} : ${b.amount} Ar. Compte ${db.user.phone}.`+(ref?` Ref ${ref}.`:'');
+  db.tx.unshift({id,type,amount:b.amount,method,phone:db.user.phone,sms,status:'pending'});return{sms,number:OPS[method][4]}}
+ return{}}
+async function api(p,body){if(!REAL)return mock(p,body);
+ const r=await fetch(p,{method:body?'POST':'GET',headers:token?{Authorization:'Bearer '+token}:{},body:body&&JSON.stringify(body)});
+ const d=await r.json();if(!r.ok){if(r.status===401&&token){token=null;login()}throw Error(d.error)}return d}
+let timer;const say=t=>{$('msg').textContent=t;clearTimeout(timer);timer=setTimeout(()=>$('msg').textContent='',3500)};
+const act=async f=>{try{await f()}catch(e){say(e.message)}};
+const logo='<span class="logo">Mad<b>Bet</b>MG</span>';
+const btn=(a,l,on)=>`<button data-a="${a}" class="${on?'on':''}">${l}</button>`;
+function login(){app.innerHTML=`<div class="row">${logo}<small>18+</small></div><div class="card hero"><small class="gold">CLUB PREMIUM</small><h1>Entrez dans le jeu</h1><small>Sport, virtuel et casino réunis.</small></div>
+<div class="g2">${btn('tologin','Connexion',!reg)}${btn('toreg','Inscription',reg)}</div>
+${reg?'<input id="nm" placeholder="Nom" aria-label="Nom"><input id="bd" type="date" aria-label="Date de naissance">':''}
+<input id="ph" placeholder="Numéro de téléphone" aria-label="Numéro de téléphone" value="${reg||REAL?'':'0340000000'}"><input id="pw" type="password" placeholder="Mot de passe" aria-label="Mot de passe" value="${reg||REAL?'':'premium2026'}">
+${btn('go',reg?'Créer mon compte':'Se connecter',true)}<small>Réservé aux 18 ans et plus. Jouez avec modération.</small>`}
+const empty=t=>`<div class="card"><b>${t}</b><small>Les données de votre API s’afficheront ici.</small></div>`;
+const match=m=>{const open=Date.parse(m.starts)>Date.now();return`<div class="card"><small class="gold">${open?new Date(m.starts).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'}):'● EN DIRECT'+(m.minute?' · '+ +m.minute+'e':'')}</small><div class="row"><span class="team">${esc(m.home)}</span><span class="big">${open?'VS':+m.score_h+' – '+ +m.score_a}</span><span class="team">${esc(m.away)}</span></div><div class="g3">${['1','x','2'].map(p=>`<button data-bet="${+m.id}" data-pick="${p}" ${open?'':'disabled'}><small>${p==='x'?'N':p}</small><span class="gold">${(+m['odd_'+p]).toFixed(2)}</span></button>`).join('')}</div></div>`};
+const board=(title,list)=>`<h1>${title}</h1><input id="stake" type="number" aria-label="Mise en Ar" value="${+stake}">${list.length?list.map(match).join(''):empty('Aucun match pour le moment')}`;
+const list=(a,f)=>a.length?a.map(x=>`<div class="card">${f(x)}</div>`).join(''):'<small>Rien à afficher.</small>';
+const bet=x=>`<div class="row"><b>${esc(x.home)} – ${esc(x.away)}</b><small>${ar(x.stake)} · ${x.status==='won'?'gagné '+ar(x.payout):x.status==='lost'?'perdu':'en cours'}</small></div>`;
+const badge=k=>`<span style="align-self:flex-start;background:${OPS[k][1]};color:${OPS[k][2]};border-radius:12px;padding:8px 10px;font:800 13px Sora,sans-serif">${OPS[k][0]}</span>`;
+const state={pending:'⏳ En attente',approved:'✅ Validé',rejected:'❌ Refusé'};
+const smsBtn=(n,t)=>`<a class="btn on" href="${esc(smsLink(n,t))}">Envoyer le SMS au ${esc(n)}</a>`;
+const history=t=>list(t,x=>`<div class="row"><b>${x.type==='deposit'?'Dépôt':'Retrait'} ${ar(x.amount)}</b><small>${state[x.status]||esc(x.status)}</small></div><small>${esc(OPS[x.method]?.[0]||'')} ${esc(x.phone)}${x.note?' · '+esc(x.note):''}</small>`);
+async function payPage(){const p=pay,dep=p.type==='deposit',u=await api('/account/me'),op=opOf(u.phone);
+ const head=btn('payback','Retour')+`<h1>${dep?'Dépôt':'Retrait'}</h1>`;
+ if(!op)return head+'<div class="card"><b>Numéro du compte non pris en charge</b><small>Il faut un numéro MVola, Orange Money ou Airtel Money.</small></div>';
+ const fixed=`<div class="card">${badge(op)}<small>${dep?'Envoyez depuis le numéro de votre compte':'L’argent arrive sur le numéro de votre compte'}</small><b style="font-size:20px">${esc(u.phone)}</b><small>Ce numéro ne peut pas être modifié.</small></div>`;
+ if(p.step===1)return head+fixed+`<div class="card"><small>Montant (Ar)</small><input id="amt" type="number" inputmode="numeric" aria-label="Montant en Ar" value="${p.amount||''}"><div class="g3">${[5000,20000,50000].map(n=>btn('quick:'+n,ar(n))).join('')}</div></div>${btn('next','Continuer',true)}<h2>Suivi</h2>`+history((await api('/account/transactions')).filter(x=>x.type===p.type));
+ const recap=`<div class="card hero">${badge(op)}<span class="big">${ar(p.amount)}</span><small>${dep?'Depuis':'Vers'} le ${esc(u.phone)}</small></div>`;
+ if(!dep)return head+recap+`<div class="card"><small>Confirmez avec votre mot de passe. La somme est bloquée jusqu’au traitement.</small><input id="cpw" type="password" placeholder="Mot de passe" aria-label="Mot de passe"></div>${btn('send','Confirmer le retrait',true)}`;
+ const i=p.info;
+ return head+recap+`<div class="card"><b>1. Payez avec le ${esc(u.phone)}</b><small>Vers le ${esc(i.number)}${i.holder?' ('+esc(i.holder)+')':''}</small><a class="btn on" href="${esc(tel(i.ussd))}">Composer le code USSD</a><small style="user-select:all">${esc(i.ussd)}</small><small>Si le code ne s’ouvre pas, composez-le à la main. Le code secret se tape uniquement dans le menu de l’opérateur.</small></div>
+ <div class="card"><b>2. Saisissez la référence reçue par SMS</b><input id="ref" placeholder="Référence de transaction" aria-label="Référence de transaction" value="${esc(p.ref||'')}"></div>${btn('send','J’ai payé, continuer',true)}`}
+const doneCard=()=>`<div class="card hero"><h1>Demande enregistrée</h1><small>${pay.type==='deposit'?'Votre solde sera crédité après vérification.':'L’argent sera envoyé après vérification.'}</small></div><div class="card"><b>Envoyez ce SMS depuis le ${esc(pay.from)}</b><div style="border:1px dashed var(--l);border-radius:14px;padding:12px">${esc(pay.res.sms)}</div><small>Le texte est préparé automatiquement. Envoyez-le sans le modifier : il est comparé à celui enregistré.</small>${smsBtn(pay.res.number,pay.res.sms)}</div>`;
+async function statusPage(){const t=(await api('/account/transactions')).filter(x=>x.type===pay.type);return doneCard()+history(t.slice(0,1))+(!REAL&&t[0]?.status==='pending'?btn('sim','Démo : simuler la validation'):'')+btn('payclose','Terminer')}
+async function adminPage(){return btn('back','Retour')+'<h1>Validation</h1>'+list(await api('/admin/transactions'),x=>`<b>${x.type==='deposit'?'Dépôt':'Retrait'} ${ar(x.amount)}</b><small>${esc(x.name)} · ${esc(OPS[x.method]?.[0])} ${esc(x.phone)}<br>Compte : ${esc(x.account||x.phone)}<br>${esc(x.reference||'')}<br>SMS attendu : ${esc(x.sms||'')}</small>${x.type==='withdraw'?`<input id="note${+x.id}" placeholder="Référence de votre envoi">`:''}<div class="g2">${btn('ok:'+ +x.id,'Valider',true)}${btn('no:'+ +x.id,'Refuser')}</div>`)}
+const pages={
+ home:async()=>{const d=await api('/home');return`<div class="card hero"><small class="gold">À LA UNE</small><h1>${esc(d.news[0]?.title||'Bienvenue au club')}</h1><small>${esc(d.news[0]?.body||'Les actualités chaudes apparaîtront ici.')}</small></div>
+  <div class="g3">${btn('tab:virtual','Virtuel')}${btn('tab:live','Live')}${btn('tab:casino','Casino')}</div><h2>Actualités</h2>${list(d.news.slice(1),n=>`<b>${esc(n.title)}</b><small>${esc(n.body)}</small>`)}
+  <div class="g3">${['facebook','instagram','telegram'].map(k=>/^https:/.test(d.social[k])?`<a class="btn" href="${esc(d.social[k])}" target="_blank" rel="noopener">${k}</a>`:btn('soon',k[0].toUpperCase()+k.slice(1))).join('')}</div>`},
+ virtual:async()=>board('Foot virtuel',(await api('/virtual')).matches),
+ live:async()=>board('Football live',(await api('/live/football')).matches),
+ casino:async()=>{const g=(await api('/casino/games')).games;return`<div class="card hero"><small class="gold">SALON PRIVÉ</small><h1>Casino Gold</h1><small>Une sélection de jeux d’exception.</small></div>${g.length?'<div class="g2">'+g.map(x=>`<div class="card"><h2>${esc(x.name)}</h2>${/^https:/.test(x.url)?`<a class="btn on" href="${esc(x.url)}" target="_blank" rel="noopener">Jouer</a>`:'<small>Bientôt</small>'}</div>`).join('')+'</div>':empty('Aucun jeu pour le moment')}`},
+ account:async()=>{const[u,b,g,t]=await Promise.all(['me','bets','games','transactions'].map(p=>api('/account/'+p)));
+  if(pay)return pay.step>3?statusPage():payPage();
+  if(sub==='admin')return adminPage();
+  if(sub)return btn('back','Retour')+(sub==='bets'?'<h1>Mes paris</h1>'+list(b,bet):sub==='games'?'<h1>Historique</h1>'+list(g,bet):`<h1>Mes informations</h1><div class="card"><b>${esc(u.name)}</b><small>${esc(u.phone)}<br>Né(e) le ${esc(u.birthdate)}</small></div>`);
+  return`<div class="card"><b>${esc(u.name)}</b><small class="gold">Statut Gold</small><small>Dépôt et retrait : ${esc(u.phone)}</small></div><div class="card hero"><small>Solde disponible</small><span class="big">${ar(u.balance)}</span><div class="g2">${btn('dep','Dépôt',true)}${btn('wd','Retrait')}</div></div>
+  <div class="g3">${[['Paris',b.length],['Gagnés',b.filter(x=>x.status==='won').length],['En cours',b.filter(x=>x.status==='pending').length]].map(([l,n])=>`<div class="card"><span class="big">${n}</span><small>${l}</small></div>`).join('')}</div>
+  ${btn('sub:bets','Mes paris')}${btn('sub:games','Historique de jeux')}${btn('sub:info','Mes informations')}<h2>Transactions</h2>${history(t)}${u.role==='admin'?btn('sub:admin','Valider les paiements'):''}${btn('out','Déconnexion')}`}};
+const icons={home:['Accueil','M3 11l9-8 9 8M5 10v10h5v-6h4v6h5V10'],virtual:['Virtuel','M6 8h12a4 4 0 014 4l-1 6-4-3H7l-4 3-1-6a4 4 0 014-4zM7 10v4M5 12h4M16 12h.1'],live:['Live','M12 12h.1M8 8a6 6 0 000 8M16 8a6 6 0 010 8M5 5a10 10 0 000 14M19 5a10 10 0 010 14'],casino:['Casino','M4 4h16v16H4zM8 8h.1M16 8h.1M12 12h.1M8 16h.1M16 16h.1'],account:['Compte','M12 12a4 4 0 100-8 4 4 0 000 8zM4 21a8 8 0 0116 0']};
+async function render(){if(!token)return login();const t=tab,[html,u]=await Promise.all([pages[t](),api('/account/me')]);if(t!==tab||!token)return;
+ app.innerHTML=`${REAL?'':'<small class="gold">Démo : n’envoyez pas d’argent réel.</small>'}<div class="row">${logo}<button data-a="tab:account" class="gold">${ar(u.balance)}</button></div>${html}<nav>${Object.entries(icons).map(([k,[l,d]])=>`<button data-a="tab:${k}" class="${k===tab?'on':''}"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="${d}"/></svg>${l}</button>`).join('')}</nav>`}
+app.onclick=e=>{const el=e.target.closest('button');if(!el)return;const{a='',bet:id,pick}=el.dataset,[k,v]=a.split(':');act(async()=>{
+ if(id){await api('/bets',{matchId:+id,pick,stake:+stake});say('Pari enregistré')}
+ else if(k==='toreg'||k==='tologin')reg=k==='toreg';
+ else if(k==='go'){const c={phone:$('ph').value,password:$('pw').value};if(reg){await api('/auth/register',{...c,name:$('nm').value,birthdate:$('bd').value});reg=false}token=(await api('/auth/login',c)).token;tab='home'}
+ else if(k==='tab'){tab=v;sub='';pay=null}else if(k==='sub')sub=v;else if(k==='back')sub='';
+ else if(k==='soon')return say('Bientôt disponible');
+ else if(k==='dep'||k==='wd')pay={type:k==='dep'?'deposit':'withdraw',step:1};
+ else if(k==='quick')pay.amount=+v;
+ else if(k==='next'){pay.amount=+$('amt').value;
+  if(!Number.isInteger(pay.amount)||pay.amount<100||pay.amount>1e7)return say('Montant invalide');
+  if(pay.type==='deposit')pay.info=await api('/payments/prepare',{amount:pay.amount});pay.step=2}
+ else if(k==='send'){pay.ref=$('ref')?.value;pay.from=(await api('/account/me')).phone;
+  pay.res=await api('/account/'+pay.type,{amount:pay.amount,reference:pay.ref,password:$('cpw')?.value});pay.step=4}
+ else if(k==='sim'){const x=db.tx.find(x=>x.type===pay.type);x.status='approved';if(x.type==='deposit')db.user.balance+=x.amount}
+ else if(k==='payback'){if(pay.step>1)pay.step--;else pay=null}
+ else if(k==='payclose')pay=null;
+ else if(k==='ok'||k==='no'){await api('/admin/transactions/'+v,{approve:k==='ok',note:$('note'+v)?.value});say('Traité')}
+ else if(k==='out'){await api('/auth/logout',{});token=null;sub='';pay=null}
+ await render()})};
+app.oninput=e=>{if(e.target.id==='stake')stake=e.target.value};
+if(REAL)new EventSource('/events').onmessage=()=>{if(token&&(tab==='live'||tab==='virtual'||pay?.step===4)&&document.activeElement?.id!=='stake')act(render)};
+render();
+</script><style>iframe.app{position:fixed;left:0;top:0;width:100%;height:calc(100dvh - 84px - env(safe-area-inset-bottom,0px));border:0;background:#080B15;z-index:5}nav{z-index:10}html,body{min-height:100dvh}</style>
+<script>
+pages.casino=pages.virtual=async()=>'';
+pages.live=async()=>{const d=window.REAL?await api('/live/football'):{updated:new Date().toISOString(),matches:[{league:'Exemple',home:'Équipe A',away:'Équipe B',scoreHome:1,scoreAway:0,minute:37},{league:'Exemple',home:'Équipe C',away:'Équipe D',scoreHome:2,scoreAway:2,minute:71}]};
+ return '<h1>Live</h1>'+(window.REAL?'':'<small class="gold">Exemples fictifs : l’aperçu n’appelle pas API-Football.</small>')+(d.error?'<div class="card"><small>'+esc(d.error)+'</small></div>':'')+(d.updated?'<small>Mis à jour à '+new Date(d.updated).toLocaleTimeString('fr-FR')+'</small>':'')+(d.matches.map(m=>'<div class="card"><small class="gold">● '+esc(m.minute??'')+'′ '+esc(m.league)+'</small><div class="row"><b>'+esc(m.home)+' – '+esc(m.away)+'</b><b>'+m.scoreHome+' : '+m.scoreAway+'</b></div></div>').join('')||'<div class="card"><small>Aucun match en direct.</small></div>')};
+setInterval(()=>{if(token&&tab==='live'&&!document.hidden)act(render)},30000);
+const frames={};
+new MutationObserver(()=>{const on=app.querySelector('nav .on')?.dataset.a?.slice(4);
+ if(!app.querySelector('nav')){for(const k in frames){frames[k].remove();delete frames[k]}return}
+ if((on==='casino'||on==='virtual')&&!frames[on]){const f=document.createElement('iframe');f.className='app';f.title=on;f.allow='fullscreen; autoplay';
+  if(window.FRAMES)f.srcdoc=FRAMES[on];else f.src=on==='casino'?'/casino/index.html':'/virtuel-app.html';document.body.append(f);frames[on]=f}
+ for(const k in frames)frames[k].style.display=k===on?'block':'none'}).observe(app,{childList:true});
+</script></body></html>

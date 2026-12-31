@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="fr"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>MadBet Virtuel</title>
+<meta name="claude:search" content="Football virtuel MadBet avec solde d’essai : ligues instantanées, matchs toutes les deux minutes, cotes, direct, résultats, classement et tickets.">
+<style>
+:root{--bg:#f5f3ee;--card:#fff;--ink:#141a17;--mute:#6c736e;--line:#e4dfd3;--em:#0d4a36;--gold:#c99a2e;color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#08110e;--card:#111d18;--ink:#f2eee3;--mute:#94a39b;--line:#22352d;--em:#14684b;--gold:#e0b64f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#08110e;--card:#111d18;--ink:#f2eee3;--mute:#94a39b;--line:#22352d;--em:#14684b;--gold:#e0b64f;color-scheme:dark}
+:root{box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}*{box-sizing:inherit}
+body{margin:0;background:var(--bg);color:var(--ink);font:14px/1.4 system-ui,sans-serif}
+main{max-width:640px;margin:auto;padding:12px}
+button,select,input{font:inherit;color:var(--ink);background:var(--card);border:1px solid var(--line);border-radius:10px;padding:9px;cursor:pointer}
+header{display:flex;justify-content:space-between;align-items:center;gap:8px;padding:12px;border-radius:16px;background:#0b3325;color:#f6e7bd;border:1px solid var(--gold)}
+header button{background:none;color:inherit;border:0;padding:4px}h1{margin:0;font:700 22px Georgia,serif}h2{font:700 17px Georgia,serif;margin:14px 0 8px}
+.row{display:flex;gap:6px;overflow-x:auto;padding:5px 0}.row button{white-space:nowrap}
+button.on{background:var(--gold);border-color:var(--gold);color:#14100a;font-weight:700}
+.tiles{display:grid;grid-template-columns:1fr 1fr;gap:8px}.tiles button{height:96px;text-align:left;background:linear-gradient(140deg,var(--em),#062319);color:#fff;border-color:var(--gold)}
+.m{display:grid;grid-template-columns:1fr repeat(3,62px);gap:5px;align-items:center;background:var(--card);border-bottom:1px solid var(--line);padding:8px}.m button{padding:9px 2px;font-weight:700}
+.s{display:grid;grid-template-columns:1fr 64px 1fr;gap:8px;background:var(--card);border-bottom:1px solid var(--line);padding:10px;text-align:center}
+i{display:inline-block;width:22px;height:22px;border-radius:50%;background:var(--em);color:#fff;font:700 9px/22px system-ui;text-align:center;margin-right:6px}
+table{width:100%;border-collapse:collapse;background:var(--card)}td,th{padding:6px;border-bottom:1px solid var(--line);text-align:center}td:nth-child(2){text-align:left}
+article{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:12px;margin-top:8px}small{color:var(--mute)}
+#fab{position:fixed;right:16px;bottom:calc(16px + env(safe-area-inset-bottom,0px));width:62px;height:62px;border-radius:50%;font-size:28px;padding:0;background:linear-gradient(145deg,#f4d27a,#b7841d);border:2px solid #fff6;box-shadow:0 8px 20px #0006;z-index:8}
+#fab b{position:absolute;top:-4px;right:-4px;min-width:22px;border-radius:99px;background:#d9534f;color:#fff;font-size:12px;line-height:22px}input{width:100%;margin:6px 0}
+.back{border-color:var(--gold);border-radius:99px;margin-top:10px;padding:7px 16px;font-weight:700}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px;margin-bottom:8px}.seg button{border:0}
+.tiles button{height:132px;border-radius:18px;padding:14px;position:relative;overflow:hidden;background:linear-gradient(150deg,hsl(var(--h) 55% 27%),hsl(var(--h) 70% 9%));box-shadow:0 6px 16px #0004}
+.tiles button::after{content:"";position:absolute;width:110px;height:110px;right:-35px;top:-35px;border:14px solid #ffffff14;border-radius:50%}
+.tiles em{display:block;font-size:30px;font-style:normal}.tiles b{display:block;font:700 15px Georgia,serif;margin:6px 0}.tiles span{font-size:11px;color:#f6e7bd}
+#sheet{position:fixed;inset:0;background:#000a;z-index:9;display:flex;align-items:flex-end}
+#sheet div.p{background:var(--bg);width:100%;max-width:640px;margin:auto auto 0;max-height:80%;overflow:auto;border-radius:22px 22px 0 0;border-top:2px solid var(--gold);padding:14px 14px calc(14px + env(safe-area-inset-bottom,0px))}
+.gr{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.tc{margin-top:14px;border-radius:18px;overflow:hidden;background:var(--card);border:1px solid var(--gold);box-shadow:0 8px 20px #0003}
+.tc>div{padding:11px 14px}.th{display:flex;justify-content:space-between;background:linear-gradient(120deg,#0d4a36,#062319);color:#f6e7bd}
+.pill{border-radius:99px;padding:2px 10px;font-weight:700;background:#c99a2e;color:#14100a}.win{background:#35b86b}.lose{background:#d9534f;color:#fff}
+.leg{border-bottom:1px solid var(--line)}.tf{display:grid;grid-template-columns:repeat(3,1fr);text-align:center;border-top:2px dashed var(--gold)}
+</style></head><body><main>
+<header><button data-go="home"><h1>MadBet</h1></button><button data-go="tickets" id="tk"></button><div><small style="color:inherit">Solde d’essai</small><br><b id="bal"></b></div></header>
+<div id="v"></div><div id="slip"></div><div id="ov"></div>
+<p style="padding-bottom:70px"><small>Jeu d’essai : aucun argent réel. Réservé aux 18 ans et plus.</small></p>
+</main>
+<script>
+const L=[['🏴󠁧󠁢󠁥󠁮󠁧󠁿','English League','Arsenal,Aston Villa,Bournemouth,Brentford,Brighton,Burnley,Chelsea,Crystal Palace,Everton,Fulham,Leeds,Liverpool,Man City,Man United,Newcastle,N. Forest,Sunderland,Tottenham,West Ham,Wolves'],
+['⭐','Champions League','Real Madrid,Man City,Bayern,PSG,Inter,Arsenal,Barcelona,Liverpool,Dortmund,Juventus,Atlético,Benfica,Porto,Milan,Napoli,Ajax'],
+['🇲🇬','Madagascar League','Tana,Toamasina,Mahajanga,Fianarantsoa,Toliara,Antsiranana,Antsirabe,Morondava,Sambava,Manakara,Ambositra,Nosy Be'],
+['🌍','Coupe du monde','France,Brésil,Argentine,Espagne,Angleterre,Allemagne,Portugal,Pays-Bas,Maroc,Japon,Belgique,Croatie,Uruguay,États-Unis,Mexique,Sénégal'],
+['🏆','Coupe d’Afrique','Maroc,Sénégal,Égypte,Nigeria,Algérie,Cameroun,Côte d’Ivoire,Ghana,Tunisie,Mali,Madagascar,Afrique du Sud,RD Congo,Burkina,Guinée,Zambie'],
+['🇮🇹','Italian League','Inter,Milan,Juventus,Napoli,Roma,Lazio,Atalanta,Fiorentina,Bologna,Torino,Udinese,Genoa,Cagliari,Parma,Como,Lecce,Verona,Sassuolo,Pisa,Cremonese'],
+['🇪🇸','Spanish League','Barcelona,Real Madrid,Atlético,Athletic,Villarreal,Betis,Sevilla,Valencia,Sociedad,Celta,Osasuna,Getafe,Girona,Rayo,Mallorca,Espanyol,Alavés,Elche,Levante,Oviedo'],
+['🇫🇷','French League','PSG,Marseille,Monaco,Lyon,Lille,Nice,Lens,Rennes,Strasbourg,Toulouse,Brest,Nantes,Auxerre,Angers,Le Havre,Metz,Lorient,Paris FC'],
+['🇩🇪','German League','Bayern,Dortmund,Leverkusen,Leipzig,Stuttgart,Francfort,Fribourg,Mayence,Wolfsburg,Gladbach,Brême,Augsbourg,Hoffenheim,Union Berlin,St. Pauli,Heidenheim,Cologne,Hambourg'],
+['🇵🇹','Portuguese League','Benfica,Porto,Sporting,Braga,Guimarães,Famalicão,Gil Vicente,Moreirense,Rio Ave,Arouca,Estoril,Casa Pia,Santa Clara,Nacional,Estrela,AVS,Tondela,Alverca']].map(l=>[l[0],l[1],l[2].split(',')]);
+const $=s=>document.querySelector(s),D=120000,now=()=>Math.floor(Date.now()/D),ar=n=>Math.floor(n).toLocaleString('fr-FR')+' Ar',hm=r=>new Date(r*D).toLocaleTimeString('fr-FR',{hour:'2-digit',minute:'2-digit'});
+let page='home',lg=0,tab='Matchs',slot=null,mk=0,bal=100000,slip=[],tickets=[],stake=1000,msg='',sheet=false,cp=false,prev='home';
+const F=[1,1,2,6,24,120,720],P=(l,k)=>Math.exp(-l)*l**k/F[k];
+const rnd=l=>{let x=Math.random(),k=0;while(k<6&&(x-=P(l,k))>0)k++;return k};
+const res=(h,a)=>h>a?0:h<a?2:1,O=['1','X','2'],ou=(v,n)=>[['+ '+n,(...s)=>v(...s)>n],['- '+n,(...s)=>v(...s)<n]],one=v=>O.map((n,i)=>[n,(...s)=>v(...s)==i]),dc=v=>[['1X',2],['12',1],['X2',0]].map(([n,x])=>[n,(...s)=>v(...s)!=x]);
+const ft=(h,a)=>res(h,a),ht=(h,a,x,y)=>res(x,y),tot=(h,a)=>h+a;
+const M=[['1X2',one(ft)],['Mi-tps 1X2',one(ht)],['Double chance',dc(ft)],['Mi-tps DC',dc(ht)],['2e mi-temps 1X2',one((h,a,x,y)=>res(h-x,a-y))],
+...[1.5,2.5,3.5].map(n=>['Total '+n,ou(tot,n)]),['Mi-tps total 1.5',ou((h,a,x,y)=>x+y,1.5)],['Total domicile 1.5',ou(h=>h,1.5)],['Total extérieur 1.5',ou((h,a)=>a,1.5)],
+['Les deux marquent',[['Oui',(h,a)=>h&&a],['Non',(h,a)=>!h||!a]]],['Pair / Impair',[['Pair',(h,a)=>(h+a)%2==0],['Impair',(h,a)=>(h+a)%2==1]]],
+['Handicap -1 domicile',one((h,a)=>res(h-1,a))],['Handicap -1 extérieur',one((h,a)=>res(h,a-1))],
+['Mi-temps / Fin',O.flatMap((p,i)=>O.map((q,j)=>[p+'/'+q,(h,a,x,y)=>res(x,y)==i&&res(h,a)==j]))],
+['Score exact',['0-0','1-0','0-1','1-1','2-0','0-2','2-1','1-2','2-2','3-0','0-3','3-1','1-3','3-2','2-3'].map(s=>[s,(h,a)=>h+'-'+a==s])]];
+const R={},C={};
+function round(l,r){return R[l+'|'+r]??=(()=>{const t=[...L[l][2]],n=t.length;for(let k=r%(n-1);k--;)t.splice(1,0,t.pop());
+return Array.from({length:n/2},(_,i)=>{const x=.8+Math.random()*1.1,y=.6+Math.random(),h1=rnd(x*.45),a1=rnd(y*.45),g=(c,d)=>Array.from({length:c},()=>d+Math.floor(Math.random()*45));
+const hg=[...g(h1,1),...g(rnd(x*.55),46)],ag=[...g(a1,1),...g(rnd(y*.55),46)];
+return{id:l+'|'+r+'|'+i,r,h:t[i],a:t[n-1-i],x,y,hg,ag,s:[hg.length,ag.length,h1,a1]}})})()}
+function find(id){const[l,r,i]=id.split('|');return round(+l,+r)[+i]}
+function dist(m){return C[m.id]??=(()=>{const d=[],p=(l,f)=>[0,1,2,3,4,5,6].map(k=>P(l*f,k));const a=p(m.x,.45),b=p(m.y,.45),c=p(m.x,.55),e=p(m.y,.55);
+for(let i=0;i<7;i++)for(let j=0;j<7;j++)for(let k=0;k<7;k++)for(let q=0;q<7;q++)d.push([a[i]*b[j]*c[k]*e[q],i+k,j+q,i,j]);return d})()}
+function odd(m,f){let p=0,t=0;for(const[w,...s]of dist(m)){t+=w;if(f(...s))p+=w}return Math.min(100,Math.max(1.01,Math.floor(92*t/p)/100))}
+const NF=Object.fromEntries('France:FR,Brésil:BR,Argentine:AR,Espagne:ES,Allemagne:DE,Portugal:PT,Pays-Bas:NL,Maroc:MA,Japon:JP,Belgique:BE,Croatie:HR,Uruguay:UY,États-Unis:US,Mexique:MX,Sénégal:SN,Égypte:EG,Nigeria:NG,Algérie:DZ,Cameroun:CM,Côte d’Ivoire:CI,Ghana:GH,Tunisie:TN,Mali:ML,Madagascar:MG,Afrique du Sud:ZA,RD Congo:CD,Burkina:BF,Guinée:GN,Zambie:ZM'.split(',').map(x=>{const[n,c]=x.split(':');return[n,String.fromCodePoint(...[...c].map(l=>127397+l.charCodeAt()))]}));NF.Angleterre='🏴󠁧󠁢󠁥󠁮󠁧󠁿';
+const badge=n=>{if(NF[n])return `<span style="font-size:20px;margin-right:6px">${NF[n]}</span>`;let h=0;for(const c of n)h=(h*31+c.charCodeAt())>>>0;const c=h%360,p=['M12 1v24','M1 9h22','M2 3l20 18','M6 2v20M18 2v20'][(h>>>9)%4],sh=['M2 2h20v12q-2 9-10 11Q4 23 2 14z','M12 1a12 12 0 1 0 .1 0z','M12 1l11 5v10l-11 9-11-9V6z'][(h>>>13)%3];
+return `<svg width="24" height="26" viewBox="0 0 24 26" style="vertical-align:middle;margin-right:6px" aria-hidden="true"><path d="${sh}" fill="hsl(${c} 65% 34%)" stroke="#c99a2e" stroke-width="1.5"/><path d="${p}" stroke="hsl(${(c+150)%360} 70% 70%)" stroke-width="3" opacity=".55"/><text x="12" y="16" text-anchor="middle" font-size="8" font-weight="700" fill="#fff">${n.replace(/[^A-Za-zÀ-ÿ]/g,'').slice(0,3).toUpperCase()}</text></svg>`},chip=(k,v,n,on)=>`<button class="${on?'on':''}" data-${k}="${v}">${n}</button>`;
+const btn=(m,j)=>{const o=M[mk][1][j],on=slip.some(s=>s.id==m.id&&s.g==mk&&s.j==j);return `<button class="${on?'on':''}" data-b="${m.id},${mk},${j}"><small style="color:inherit">${o[0]}</small><br>${odd(m,o[1]).toFixed(2)}</button>`};
+function view(){const r=now();
+if(page=='home')return '<h2>Compétitions</h2><p><small>Un nouveau match toutes les 2 minutes</small></p><div class="tiles">'+L.map((l,i)=>`<button data-lg="${i}" style="--h:${[350,225,140,45,20,205,10,235,0,120][i]}"><em>${l[0]}</em><b>${l[1]}</b><span>${l[2].length} équipes | Jouer ›</span></button>`).join('')+'</div>';
+const back='<button class="back" data-go="back">‹ Retour</button>';
+if(page=='tickets')return back+'<h2>Mes tickets</h2>'+(tickets.map((t,i)=>{const k=t.state=='Perdu'?'lose':t.state=='En attente'?'':'win';return `<section class="tc"><div class="th"><b>Ticket n° ${tickets.length-i}</b><span class="pill ${k}">${k=='win'?'Gagné':t.state}</span></div>`+t.legs.map(x=>{const m=find(x.id),done=m.r<now();return `<div class="leg"><small>${L[x.id.split('|')[0]][1]} | ${hm(m.r)}</small><br><b>${m.h} – ${m.a}</b> ${done?`<b style="float:right">${m.s[0]} - ${m.s[1]}</b>`:''}<br>${M[x.g][0]} : <b>${M[x.g][1][x.j][0]}</b> <span style="float:right">${x.c.toFixed(2)}</span></div>`}).join('')+`<div class="tf"><span><small>Mise</small><br><b>${ar(t.stake)}</b></span><span><small>Cote</small><br><b>${t.c.toFixed(2)}</b></span><span><small>${k=='win'?'Payé':k?'Gain':'Gain potentiel'}</small><br><b>${ar(k=='lose'?0:t.stake*t.c)}</b></span></div></section>`}).join('')||'<article>Aucun ticket. Choisissez une cote dans une compétition.</article>');
+let out=back+`<div class="row">${L.map((l,i)=>chip('lg',i,l[0]+' '+l[1],i==lg)).join('')}</div><h2>${L[lg][1]}</h2><div class="seg">${['Résultats','Matchs','Classement'].map(t=>chip('tab',t,t,t==tab)).join('')}</div>`;
+const start=r-r%(L[lg][2].length-1),line=(m,s)=>`<div class="s"><span>${m.h} ${badge(m.h)}</span><b>${s}</b><span style="text-align:left">${badge(m.a)}${m.a}</span></div>`;
+if(tab=='Résultats')return out+[1,2,3,4,5].map(k=>`<h2>${hm(r-k)}</h2>`+round(lg,r-k).map(m=>line(m,`${m.s[0]} - ${m.s[1]}<br><small>MT ${m.s[2]}-${m.s[3]}</small>`)).join('')).join('');
+if(tab=='Classement'){const T={};L[lg][2].forEach(n=>T[n]=[0,0,0,0]);for(let q=start;q<r;q++)for(const m of round(lg,q))[[m.h,m.s[0],m.s[1]],[m.a,m.s[1],m.s[0]]].forEach(([n,f,c])=>{const t=T[n];t[0]++;t[1]+=f;t[2]-=-c;t[3]+=f>c?3:f==c?1:0});
+return out+'<table><tr><th>#<th>Équipe<th>J<th>Buts<th>Pts</tr>'+Object.entries(T).sort((a,b)=>b[1][3]-a[1][3]||(b[1][1]-b[1][2])-(a[1][1]-a[1][2])).map(([n,t],i)=>`<tr><td>${i+1}<td>${badge(n)}${n}<td>${t[0]}<td>${t[1]}:${t[2]}<td><b>${t[3]}</b></tr>`).join('')+'</table>'}
+if(slot!='live'&&!(slot>r))slot=r+1;
+out+=`<div class="row">${chip('s','live','● Direct',slot=='live')}${[1,2,3,4,5,6].map(k=>chip('s',r+k,hm(r+k),slot==r+k)).join('')}</div>`;
+if(slot=='live'){const min=Math.min(90,Math.floor(Date.now()%D/1000*.82));return out+`<h2>${min<90?'En direct '+min+'’':'Terminé'}</h2>`+round(lg,r).map(m=>line(m,m.hg.filter(t=>t<=min).length+' - '+m.ag.filter(t=>t<=min).length)).join('')}
+return out+`<p>Début dans <b id="cd"></b></p><div class="row">${[...new Set([0,1,2,3,mk])].map(i=>chip('mk',i,M[i][0],i==mk)).join('')}<button data-sh="1">+ ${M.length-4} de plus ⌄</button></div>`+
+round(lg,slot).map(m=>{const many=M[mk][1].length>3;return `<div class="m" ${many?'style="grid-template-columns:repeat(3,1fr)"':''}><div ${many?'style="grid-column:1/-1"':''}>${badge(m.h)}${m.h}<br>${badge(m.a)}${m.a}</div>${M[mk][1].map((_,j)=>btn(m,j)).join('')}${M[mk][1].length==2?'<span></span>':''}</div>`}).join('')}
+const total=()=>slip.reduce((p,s)=>p*s.c,1);
+function sheetHtml(){return sheet?'<div id="sheet"><div class="p"><button class="back" data-sh="0">✕ Fermer</button>'+[['Résultat',[0,2,13,14]],['Mi-temps',[1,3,4,8,15]],['Buts',[5,6,7,9,10,11,12]],['Score',[16]]].map(([n,a])=>`<h2>${n}</h2><div class="gr">${a.map(i=>chip('mk',i,M[i][0],i==mk)).join('')}</div>`).join('')+'</div></div>':''}
+function draw(){$('#ov').innerHTML=sheetHtml();$('#bal').textContent=ar(bal);$('#tk').textContent='Tickets ('+tickets.length+')';$('#v').innerHTML=view();
+if(!slip.length||page=='tickets')cp=false;
+$('#slip').innerHTML=slip.length&&page!='tickets'?!cp?`<button id="fab" data-cp="1" aria-label="Ouvrir le coupon">🏆<b>${slip.length}</b></button>`:`<div id="sheet"><div class="p"><button class="back" data-cp="0">✕ Fermer</button><article><b>Coupon : ${slip.length} sélection(s), cote ${total().toFixed(2)}</b><br><small>${slip.map(s=>{const m=find(s.id);return `${m.h} – ${m.a} : ${M[s.g][1][s.j][0]} <button data-rm="${s.id}" aria-label="Retirer">✕</button>`}).join('<br>')}</small><input id="st" type="number" min="1000" max="500000" value="${stake}" aria-label="Mise en ariary"><div class="row">${[1000,5000,20000,100000,500000].map(v=>chip('q',v,v.toLocaleString('fr-FR'))).join('')}</div>Gain potentiel : <b id="w">${ar(stake*total())}</b><br><small>${msg}</small><br><button class="on" id="ok">Parier</button> <button id="clr">Vider</button></article></div></div>`:msg?`<p>${msg}</p>`:'';timer()}
+function timer(){const c=$('#cd');if(c){const s=Math.max(0,Math.ceil((slot*D-Date.now())/1000));c.textContent=Math.floor(s/60)+':'+String(s%60).padStart(2,'0')}}
+function settle(){const r=now(),n=slip.length;slip=slip.filter(s=>find(s.id).r>r);if(n>slip.length)msg='Des matchs ont commencé : sélections retirées.';
+for(const t of tickets)if(t.state=='En attente'&&t.legs.every(s=>find(s.id).r<r)){const won=t.legs.every(s=>M[s.g][1][s.j][1](...find(s.id).s));t.state=won?'Gagné : '+ar(t.stake*t.c):'Perdu';if(won)bal+=Math.floor(t.stake*t.c)}}
+document.onclick=e=>{const b=e.target.closest('button');if(!b)return;const d=b.dataset;msg='';
+if(d.go=='back')page=page=='tickets'?prev:'home';else if(d.go){if(d.go=='tickets'&&page!='tickets')prev=page;page=d.go}else if(d.sh)sheet=d.sh=='1';else if(d.lg){lg=+d.lg;page='league';tab='Matchs';slot=null}else if(d.tab)tab=d.tab;else if(d.s)slot=d.s=='live'?'live':+d.s;else if(d.mk){mk=+d.mk;sheet=false}else if(d.rm)slip=slip.filter(s=>s.id!=d.rm);else if(d.cp)cp=d.cp=='1';else if(d.q)stake=+d.q;
+else if(d.b){const[id,g,j]=d.b.split(','),old=slip.find(s=>s.id==id);slip=slip.filter(s=>s.id!=id);if(!old||old.g!=g||old.j!=j)slip.push({id,g:+g,j:+j,c:odd(find(id),M[g][1][j][1])})}
+else if(b.id=='clr')slip=[];
+else if(b.id=='ok'){settle();if(slip.length){if(!Number.isInteger(stake)||stake<1000||stake>500000)msg='La mise doit être entre 1 000 et 500 000 Ar.';else if(stake>bal)msg='Solde d’essai insuffisant.';else{bal-=stake;tickets.unshift({stake,legs:slip,c:total(),state:'En attente'});slip=[];prev=page;page='tickets'}}}
+draw()};
+document.oninput=e=>{if(e.target.id=='st'){stake=+e.target.value;$('#w').textContent=ar(stake*total())}};
+let tx,ty,off;
+document.ontouchstart=e=>{const p=e.touches[0];tx=p.clientX;ty=p.clientY;off=!!e.target.closest('.row,#sheet,#slip')};
+document.ontouchend=e=>{const p=e.changedTouches[0],x=p.clientX-tx,y=p.clientY-ty;if(off||page!='league'||Math.abs(x)<60||Math.abs(x)<2*Math.abs(y))return;const T=['Résultats','Matchs','Classement'],n=T.indexOf(tab)+(x<0?1:-1);if(T[n]){tab=T[n];draw()}};
+let last=now(),sec=0;setInterval(()=>{if(now()!=last){last=now();settle();draw()}else if(page=='league'&&slot=='live'&&!cp&&tab=='Matchs'&&++sec%3==0)draw();else timer()},1000);draw();
+</script></body></html>
